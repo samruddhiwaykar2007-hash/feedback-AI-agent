@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Feedback</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 0 16px; }
+    label { display: block; font-weight: 600; margin: 20px 0 6px; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; }
+    button { margin-top: 20px; padding: 10px 24px; font: inherit; cursor: pointer; }
+    #message { margin-top: 20px; padding: 14px; background:linear-gradient(135deg, #000080, #87CEEB); display: none; }
+  </style>
+</head>
+<body>
+  <h2>Customer feedback</h2>
+  <p>Give the feedback you think of!</p>
+
+  <form id="feedbackForm">
+    <label for="full_name">Full name</label>
+    <input id="full_name" required>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" required>
+
+    <label for="feedback">Feedback</label>
+    <textarea id="feedback" rows="5" required></textarea>
+
+    <button id="submitBtn" type="submit">Submit</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const form = document.getElementById("feedbackForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      message.style.display = "block";
+      message.textContent = "Sending your feedback...";
+
+      const data = {
+        full_name: document.getElementById("full_name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        feedback: document.getElementById("feedback").value.trim()
+      };
+
+      try {
+        const response = await fetch("/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!response.ok) throw new Error("Request failed");
+        const result = await response.json();
+        message.textContent = `Thank you, ${data.full_name}. Your feedback has been received as: ${result.category}.`;
+        form.reset();
+      } catch (error) {
+        message.textContent = "Sorry, we couldn't send your feedback. Please try again.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
